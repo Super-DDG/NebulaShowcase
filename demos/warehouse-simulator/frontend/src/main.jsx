@@ -21,12 +21,18 @@ function Scene({status}) {
     function shelf(x,z){const group=new THREE.Group(); const steel=mat('#263947',.5,.65), wood=mat('#8c5b35',.72); for(const y of [1.1,2.3,3.5]){const board=new THREE.Mesh(new THREE.BoxGeometry(4.4,.12,.8),steel);board.position.set(0,y,0);board.castShadow=true;group.add(board); for(let j=-1;j<=1;j++){const box=new THREE.Mesh(new THREE.BoxGeometry(.72,.5,.55),wood);box.position.set(j*1.25,y+.32,0);box.castShadow=true;group.add(box)}} for(const sx of [-2.05,2.05]){const post=new THREE.Mesh(new THREE.BoxGeometry(.12,4,.12),steel);post.position.set(sx,2,0);post.castShadow=true;group.add(post)} group.position.set(x,0,z);scene.add(group)}
     shelf(-5,-3); shelf(5,-3); shelf(-5,4); shelf(5,4);
     const charger=new THREE.Mesh(new THREE.BoxGeometry(1.7,.12,1.8),mat('#f5b83d',.4,.2)); charger.position.set(0,.08,7); charger.receiveShadow=true; scene.add(charger);
-    const body=new THREE.Mesh(new THREE.BoxGeometry(.95,.28,1.15),mat('#f18f2e',.35,.35)); body.position.set(0,.35,0); body.castShadow=true;
-    const top=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.16,24),mat('#263947',.3,.7)); top.position.set(0,.58,0); top.castShadow=true;
-    const robotGroup=new THREE.Group(); robotGroup.add(body,top); robotGroup.position.set(-3,-5,.2); scene.add(robotGroup); robot.current=robotGroup;
-    const points=[new THREE.Vector3(-3,.2,-5),new THREE.Vector3(-3,.2,-1),new THREE.Vector3(0,.2,-1),new THREE.Vector3(0,.2,3),new THREE.Vector3(3,.2,3)]; const curve=new THREE.CatmullRomCurve3(points); const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80)),new THREE.LineBasicMaterial({color:'#f18f2e',transparent:true,opacity:.85}));scene.add(line);
+    function createRobot(color, path, offset=0){
+      const g=new THREE.Group(); const body=new THREE.Mesh(new THREE.BoxGeometry(.95,.28,1.15),mat(color,.35,.35)); body.position.y=.35; body.castShadow=true;
+      const top=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.16,24),mat('#263947',.3,.7)); top.position.y=.58; top.castShadow=true; g.add(body,top);
+      const beacon=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),mat('#ffffff',.2,.1)); beacon.position.y=.72; g.add(beacon); g.position.copy(path.getPoint(offset)); scene.add(g); return g;
+    }
+    const points=[new THREE.Vector3(-3,.2,-5),new THREE.Vector3(-3,.2,-1),new THREE.Vector3(0,.2,-1),new THREE.Vector3(0,.2,3),new THREE.Vector3(3,.2,3)]; const curve=new THREE.CatmullRomCurve3(points);
+    const points2=[new THREE.Vector3(3,.2,-5),new THREE.Vector3(3,.2,-1),new THREE.Vector3(0,.2,-1),new THREE.Vector3(0,.2,3),new THREE.Vector3(-3,.2,3)]; const curve2=new THREE.CatmullRomCurve3(points2);
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80)),new THREE.LineBasicMaterial({color:'#f18f2e',transparent:true,opacity:.85}));scene.add(line);
+    const line2=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve2.getPoints(80)),new THREE.LineBasicMaterial({color:'#18a999',transparent:true,opacity:.65}));scene.add(line2);
+    const robots=[createRobot('#f18f2e',curve,0),createRobot('#18a999',curve2,.48)];
     const target=new THREE.Mesh(new THREE.RingGeometry(.55,.64,32),new THREE.MeshBasicMaterial({color:'#18a999',side:THREE.DoubleSide}));target.rotation.x=-Math.PI/2;target.position.set(3,.04,3);scene.add(target);
-    let t=0,raf; const loop=()=>{raf=requestAnimationFrame(loop);t=(t+.0012)%1;if(robot.current){const p=curve.getPoint(t);robot.current.position.copy(p);const q=curve.getPoint((t+.01)%1);robot.current.lookAt(q.x,.2,q.z)}controls.update();renderer.render(scene,camera)};loop();
+    let t=0,raf; const loop=()=>{raf=requestAnimationFrame(loop);t=(t+.0012)%1;robots[0].position.copy(curve.getPoint(t));robots[1].position.copy(curve2.getPoint((t+.48)%1));[robots[0],robots[1]].forEach((r,i)=>{const c=i?curve2:curve,q=c.getPoint(((t+(i?.48:0))+.01)%1);r.lookAt(q.x,.2,q.z)});controls.update();renderer.render(scene,camera)};loop();
     const resize=()=>{camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};window.addEventListener('resize',resize); return()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',resize);renderer.dispose();host.removeChild(renderer.domElement)};
   },[]);
   return <div className="scene"><div ref={ref} className="viewport"/><div className="scene-label">WAREHOUSE · FLOOR A <span className={status==='LIVE'?'live':''}>● {status}</span></div></div>
