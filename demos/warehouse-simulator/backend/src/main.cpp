@@ -1,0 +1,3 @@
+#include "warehouse/model.hpp"
+#include <iostream>
+int main(){warehouse::WarehouseWorld world(42);world.addRobot("robot-01",{0,0});world.addRobot("robot-02",{4,0});world.addResource("camera-01");world.addResource("elevator-01");world.submitOrder("ORD-10042","SKU-A",2);world.submitOrder("ORD-10043","SKU-B",1);world.assignRobot("ORD-10042","robot-01");world.assignRobot("ORD-10043","robot-02");std::cout<<"assigned="<<world.requestResource("ORD-10042","camera-01")<<" queued="<<world.requestResource("ORD-10043","camera-01")<<"\n";world.moveRobot("robot-01",{5,2},5);world.advance(1000);std::cout<<world.snapshotJson()<<"\n";return 0;}
