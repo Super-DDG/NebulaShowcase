@@ -1,0 +1,12 @@
+<root BTCPP_format="v4" main_tree_to_execute="warehouse_order">
+  <BehaviorTree ID="warehouse_order">
+    <Sequence name="fulfill-order">
+      <ReserveRobot order_id="{order_id}" robot_id="{robot_id}"/>
+      <NavigateRobot robot_id="{robot_id}" x="{shelf_x}" y="{shelf_y}"/>
+      <AcquireResource order_id="{order_id}" resource_id="camera-01"/>
+      <PickItems order_id="{order_id}"/>
+      <ReleaseResource order_id="{order_id}" resource_id="camera-01"/>
+      <CompleteOrder order_id="{order_id}"/>
+    </Sequence>
+  </BehaviorTree>
+</root>
