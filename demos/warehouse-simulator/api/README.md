@@ -10,3 +10,7 @@ curl http://127.0.0.1:8787/api/v1/events
 ```
 
 M05 will add WebSocket push without changing the snapshot schema.
+
+## WebSocket
+
+Connect to `ws://127.0.0.1:8787/api/v1/ws`. The server sends a complete `snapshot` frame immediately and broadcasts another snapshot when the state file changes. HTTP remains the recovery path after reconnects.
