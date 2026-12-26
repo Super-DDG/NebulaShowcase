@@ -8,7 +8,7 @@ The repository is intentionally broader than one business domain. Each demo show
 
 | Demo | Status | What it demonstrates |
 | --- | --- | --- |
-| Autonomous warehouse | Planned | Multi-robot orders, shared resources, failures and recovery |
+| Autonomous warehouse | M01 complete | Deterministic world model, multi-robot orders and shared resources |
 | Game task orchestration | Planned | NPC goals, shared world resources and frame-budgeted scheduling |
 | More scenarios | Planned | New domains can be added without coupling them to NebulaBT |
 
@@ -32,11 +32,11 @@ The first complete showcase will be an autonomous warehouse simulator. It will v
 - cancellation, retry and checkpoint recovery
 - a live event timeline and offline replay
 
-The initial implementation will use a 2D web dashboard. A 3D renderer is deliberately deferred until the orchestration scenarios are useful and repeatable.
+The showcase includes a Three.js 3D scene prototype. M01 keeps the domain model deterministic, while later milestones connect NebulaBT workflows, live events and failure replay.
 
 ## Development status
 
-This repository currently contains the project structure and design contract. The first implementation milestone is documented in [`docs/roadmap.md`](docs/roadmap.md).
+M01 is implemented under [`demos/warehouse-simulator/backend`](demos/warehouse-simulator/backend). The frontend prototype and generated 3D asset are under [`demos/warehouse-simulator/frontend`](demos/warehouse-simulator/frontend). The staged plan remains in [`docs/roadmap.md`](docs/roadmap.md).
 
 ## License
 
