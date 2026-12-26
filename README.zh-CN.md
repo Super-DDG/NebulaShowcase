@@ -41,3 +41,14 @@ NebulaShowcase 是一个基于 [NebulaBT](https://github.com/Super-DDG/NebulaBT)
 ## 许可证
 
 NebulaShowcase 使用 Apache-2.0 许可证。各 Demo 如果包含第三方资源，会在对应目录记录其许可证。
+
+
+## 一键启动物流演示
+
+在仓库根目录执行：
+
+```bash
+./start_showcase.sh
+```
+
+默认访问 `http://127.0.0.1:8787`。也可以通过 `NEBULA_SHOWCASE_PORT=9000 ./start_showcase.sh` 修改端口。
