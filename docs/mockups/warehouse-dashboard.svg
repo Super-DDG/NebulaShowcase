@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07111f"/><stop offset="1" stop-color="#101b32"/></linearGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#162640"/><stop offset="1" stop-color="#0f1c31"/></linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172b42"/><stop offset="1" stop-color="#0b1728"/></linearGradient>
+  <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#63e6ff"/><stop offset="1" stop-color="#2879ff"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+  <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#265174" stroke-width="1" opacity=".42"/></pattern>
+  <style>
+    .title{font:700 25px Inter,Arial,sans-serif;fill:#eff8ff}.sub{font:500 13px Inter,Arial,sans-serif;fill:#87a8c5}.label{font:600 12px Inter,Arial,sans-serif;fill:#a9c7df}.value{font:700 18px Inter,Arial,sans-serif;fill:#f1fbff}.small{font:500 11px Inter,Arial,sans-serif;fill:#7e9bb6}.mono{font:500 11px monospace;fill:#a4c8e2}.cyan{fill:#62e6ff}.green{fill:#5ee6a5}.amber{fill:#ffc857}.red{fill:#ff6b83}.purple{fill:#b994ff}
+  </style>
+</defs>
+<!-- Background -->
+<rect width="1600" height="960" fill="url(#bg)"/>
+<circle cx="720" cy="390" r="300" fill="#1c83ae" opacity=".12" filter="url(#soft)"/>
+<!-- Header -->
+<rect x="28" y="24" width="1544" height="72" rx="18" fill="#101d32" stroke="#244363"/>
+<circle cx="62" cy="60" r="17" fill="url(#cyan)"/><path d="M54 68c3-18 12-20 16-11 4-9 12-7 16 11" fill="none" stroke="#061322" stroke-width="3"/>
+<text x="94" y="55" class="title">Nebula Operations</text><text x="94" y="76" class="sub">Autonomous warehouse orchestration simulator</text>
+<rect x="1248" y="43" width="116" height="34" rx="17" fill="#143b3d" stroke="#297d73"/><circle cx="1268" cy="60" r="5" fill="#5ee6a5"/><text x="1283" y="65" class="label">LIVE</text>
+<text x="1388" y="64" class="label">×1.0</text><rect x="1444" y="43" width="98" height="34" rx="17" fill="#182b46"/><text x="1462" y="65" class="label">PAUSE</text>
+<!-- KPI cards -->
+<g>
+ <rect x="28" y="116" width="230" height="92" rx="15" fill="url(#panel)" stroke="#244363"/><text x="48" y="143" class="label">ACTIVE ORDERS</text><text x="48" y="177" class="value">48</text><text x="113" y="177" class="green">+12.4%</text><text x="48" y="195" class="small">12 running · 4 queued</text>
+ <rect x="274" y="116" width="230" height="92" rx="15" fill="url(#panel)" stroke="#244363"/><text x="294" y="143" class="label">ROBOTS ONLINE</text><text x="294" y="177" class="value">10 / 12</text><text x="403" y="177" class="amber">2 charging</text><text x="294" y="195" class="small">1 waiting for elevator</text>
+ <rect x="520" y="116" width="230" height="92" rx="15" fill="url(#panel)" stroke="#244363"/><text x="540" y="143" class="label">THROUGHPUT</text><text x="540" y="177" class="value">186</text><text x="605" y="177" class="label">orders/h</text><text x="540" y="195" class="small">P95 completion 42.8 s</text>
+ <rect x="766" y="116" width="230" height="92" rx="15" fill="url(#panel)" stroke="#244363"/><text x="786" y="143" class="label">RESOURCE CONFLICTS</text><text x="786" y="177" class="value">03</text><text x="840" y="177" class="amber">queued</text><text x="786" y="195" class="small">camera-01 · elevator-01</text>
+ <rect x="1012" y="116" width="230" height="92" rx="15" fill="url(#panel)" stroke="#244363"/><text x="1032" y="143" class="label">FAILED TASKS</text><text x="1032" y="177" class="value">01</text><text x="1084" y="177" class="red">attention</text><text x="1032" y="195" class="small">robot-07 sensor timeout</text>
+ <rect x="1258" y="116" width="314" height="92" rx="15" fill="url(#panel)" stroke="#244363"/><text x="1278" y="143" class="label">NEBULABT ENGINE</text><text x="1278" y="177" class="value">RUNNING</text><text x="1390" y="177" class="green">12 workers</text><text x="1278" y="195" class="small">scheduler 1.8 ms · event stream healthy</text>
+</g>
+<!-- Main 3D viewport -->
+<rect x="28" y="232" width="1030" height="540" rx="18" fill="#0b1728" stroke="#244363"/>
+<text x="52" y="266" class="title" font-size="18">Warehouse 3D View</text><text x="52" y="288" class="sub">Floor A · 10 robots · 3 active incidents</text>
+<rect x="52" y="309" width="982" height="438" rx="12" fill="url(#floor)"/>
+<path d="M52 309h982v438H52z" fill="url(#grid)" opacity=".7"/>
+<!-- isometric warehouse lanes -->
+<path d="M90 680 L505 385 L980 555 L565 732 Z" fill="#11263a" stroke="#39617a" stroke-width="2"/>
+<path d="M118 657 L505 385 M199 690 L588 420 M280 710 L669 449 M364 730 L752 480 M447 744 L837 510 M530 731 L920 540" stroke="#2f5b75" opacity=".65"/>
+<path d="M130 470 L560 625 L955 415 M180 430 L610 585 L1000 375" fill="none" stroke="#3b6f87" stroke-width="2" opacity=".8"/>
+<!-- shelves -->
+<g fill="#273f56" stroke="#5f8aa1" stroke-width="2">
+ <path d="M190 456l120-82 80 29-120 82z"/><path d="M190 456v92l80 29v-92z"/><path d="M270 485l120-82v92l-120 82z"/>
+ <path d="M425 536l120-82 80 29-120 82z"/><path d="M425 536v92l80 29v-92z"/><path d="M505 565l120-82v92l-120 82z"/>
+ <path d="M660 595l120-82 80 29-120 82z"/><path d="M660 595v92l80 29v-92z"/><path d="M740 624l120-82v92l-120 82z"/>
+ <path d="M650 378l90-62 70 25-90 62z"/><path d="M650 378v75l70 25v-75z"/><path d="M720 403l90-62v75l-90 62z"/>
+</g>
+<!-- shelf labels -->
+<text x="212" y="449" class="small">SHELF A-01</text><text x="445" y="529" class="small">SHELF B-04</text><text x="680" y="588" class="small">SHELF C-02</text>
+<!-- elevator -->
+<path d="M850 330l85-30 75 27-85 32z" fill="#7256c8" opacity=".8"/><path d="M850 330v68l75 27v-66z" fill="#3f357e"/><path d="M925 359l85-32v68l-85 30z" fill="#5944a6"/><text x="873" y="323" class="label">ELEVATOR 01</text><circle cx="971" cy="351" r="6" fill="#ffc857" filter="url(#glow)"/>
+<!-- charging station -->
+<path d="M150 610l92-31 73 27-92 34z" fill="#1f9b88"/><path d="M150 610v44l73 27v-41z" fill="#14665f"/><path d="M223 639l92-33v44l-92 31z" fill="#198073"/><text x="163" y="600" class="label">CHARGER 02</text>
+<!-- route lines -->
+<path d="M290 610 C390 585 420 545 510 520 S650 545 748 592" fill="none" stroke="#63e6ff" stroke-width="4" stroke-dasharray="10 8" filter="url(#glow)"/>
+<path d="M745 592 C820 585 850 530 904 435" fill="none" stroke="#ffca58" stroke-width="3" stroke-dasharray="7 8"/>
+<!-- robots -->
+<g>
+ <g transform="translate(278 596)"><ellipse cx="0" cy="18" rx="27" ry="9" fill="#06101d" opacity=".6"/><rect x="-20" y="-8" width="40" height="25" rx="9" fill="#2879ff" stroke="#73e8ff" stroke-width="2"/><circle cx="0" cy="-8" r="9" fill="#63e6ff"/><circle cx="-4" cy="-10" r="3" fill="#06223c"/><text x="-27" y="39" class="small">R-03</text></g>
+ <g transform="translate(511 520)"><ellipse cx="0" cy="18" rx="27" ry="9" fill="#06101d" opacity=".6"/><rect x="-20" y="-8" width="40" height="25" rx="9" fill="#17a673" stroke="#83ffd0" stroke-width="2"/><circle cx="0" cy="-8" r="9" fill="#5ee6a5"/><circle cx="-4" cy="-10" r="3" fill="#06382b"/><text x="-27" y="39" class="small">R-01</text></g>
+ <g transform="translate(748 592)"><ellipse cx="0" cy="18" rx="27" ry="9" fill="#06101d" opacity=".6"/><rect x="-20" y="-8" width="40" height="25" rx="9" fill="#d89022" stroke="#ffe08c" stroke-width="2"/><circle cx="0" cy="-8" r="9" fill="#ffc857"/><circle cx="-4" cy="-10" r="3" fill="#553500"/><text x="-27" y="39" class="small">R-07</text></g>
+</g>
+<!-- incident marker -->
+<path d="M765 548l12-22 12 22-12 22z" fill="#ff6b83" filter="url(#glow)"/><text x="797" y="550" class="red">SENSOR TIMEOUT</text>
+<!-- right panel -->
+<rect x="1080" y="232" width="492" height="540" rx="18" fill="url(#panel)" stroke="#244363"/>
+<text x="1104" y="268" class="title" font-size="18">Order / Task Inspector</text><text x="1104" y="289" class="sub">Selected order: ORD-10042</text>
+<rect x="1104" y="312" width="444" height="64" rx="10" fill="#102a3e" stroke="#285877"/><text x="1122" y="338" class="label">ORDER STATUS</text><text x="1122" y="361" class="green">RUNNING</text><text x="1268" y="361" class="small">robot-03 · 42.8 s elapsed</text>
+<text x="1104" y="411" class="label">TASK TREE</text>
+<path d="M1122 430v220" stroke="#315b77" stroke-width="2"/><path d="M1122 465h18M1122 515h18M1122 565h18M1122 615h18" stroke="#315b77" stroke-width="2"/>
+<circle cx="1122" cy="430" r="7" fill="#5ee6a5"/><text x="1142" y="435" class="mono">OrderWorkflow</text><text x="1465" y="435" class="green">RUNNING</text>
+<circle cx="1140" cy="465" r="6" fill="#5ee6a5"/><text x="1158" y="470" class="mono">CheckInventory</text><text x="1465" y="470" class="green">DONE</text>
+<circle cx="1140" cy="515" r="6" fill="#5ee6a5"/><text x="1158" y="520" class="mono">ReserveRobot</text><text x="1465" y="520" class="green">DONE</text>
+<circle cx="1140" cy="565" r="6" fill="#63e6ff"/><text x="1158" y="570" class="mono">NavigateToShelf</text><text x="1465" y="570" class="cyan">RUNNING</text>
+<circle cx="1140" cy="615" r="6" fill="#7087a0"/><text x="1158" y="620" class="mono">PickItems</text><text x="1465" y="620" class="small">PENDING</text>
+<line x1="1104" y1="660" x2="1548" y2="660" stroke="#244363"/><text x="1104" y="690" class="label">RESOURCE OWNERS</text>
+<text x="1104" y="716" class="mono">camera-01</text><text x="1235" y="716" class="amber">robot-03</text><text x="1398" y="716" class="small">2 waiting</text>
+<text x="1104" y="738" class="mono">elevator-01</text><text x="1235" y="738" class="purple">robot-01</text><text x="1398" y="738" class="small">1 waiting</text>
+<!-- bottom event timeline -->
+<rect x="28" y="796" width="1544" height="136" rx="18" fill="url(#panel)" stroke="#244363"/>
+<text x="52" y="831" class="title" font-size="17">Live Events</text><text x="150" y="831" class="sub">NebulaBT event stream · last 60 seconds</text>
+<line x1="52" y1="866" x2="1548" y2="866" stroke="#2d5270"/>
+<circle cx="228" cy="866" r="7" fill="#5ee6a5"/><text x="198" y="890" class="small">10:42:11</text><text x="184" y="850" class="mono">order.created</text>
+<circle cx="507" cy="866" r="7" fill="#63e6ff"/><text x="477" y="890" class="small">10:42:16</text><text x="454" y="850" class="mono">resource.acquired</text>
+<circle cx="807" cy="866" r="7" fill="#ffc857"/><text x="777" y="890" class="small">10:42:24</text><text x="770" y="850" class="mono">task.queued</text>
+<circle cx="1088" cy="866" r="7" fill="#ff6b83"/><text x="1058" y="890" class="small">10:42:31</text><text x="1044" y="850" class="mono">sensor.timeout</text>
+<circle cx="1375" cy="866" r="7" fill="#b994ff"/><text x="1345" y="890" class="small">10:42:38</text><text x="1324" y="850" class="mono">retry.scheduled</text>
+<text x="1470" y="918" class="small">[ Open replay ]</text>
+</svg>
