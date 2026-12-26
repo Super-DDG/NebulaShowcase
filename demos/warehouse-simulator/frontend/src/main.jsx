@@ -9,20 +9,25 @@ const asset='/assets/warehouse.glb';
 function Scene({status}) {
   const ref=useRef(null); const robot=useRef(null);
   useEffect(()=>{
-    const host=ref.current, scene=new THREE.Scene(); scene.background=new THREE.Color('#07111f');
-    const camera=new THREE.PerspectiveCamera(42,host.clientWidth/host.clientHeight,.1,200); camera.position.set(10,-13,9);
-    const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(host.clientWidth,host.clientHeight); renderer.shadowMap.enabled=true; host.appendChild(renderer.domElement);
-    const controls=new OrbitControls(camera,renderer.domElement); controls.target.set(0,0,1); controls.enableDamping=true; controls.maxPolarAngle=Math.PI*.48;
-    scene.add(new THREE.HemisphereLight('#bfe8ff','#162338',2.3)); const key=new THREE.DirectionalLight('#fff2d0',4); key.position.set(5,-8,15); key.castShadow=true; scene.add(key);
-    const floor=new THREE.Mesh(new THREE.PlaneGeometry(28,22),new THREE.MeshStandardMaterial({color:'#182a3d',roughness:.72,metalness:.15})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
-    const grid=new THREE.GridHelper(28,28,'#294d68','#172c42'); grid.position.y=.01; scene.add(grid);
-    const loader=new GLTFLoader(); loader.load(asset,g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});g.scene.position.set(-1,2,0);g.scene.scale.set(1.8,1.8,1.8);scene.add(g.scene);},undefined,e=>console.error(e));
-    const geo=new THREE.CapsuleGeometry(.42,.25,8,16), mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:'#1687ff',metalness:.65,roughness:.22})); mesh.position.set(-4,-3,.55); mesh.castShadow=true; scene.add(mesh); robot.current=mesh;
-    const ring=new THREE.Mesh(new THREE.RingGeometry(.65,.7,32),new THREE.MeshBasicMaterial({color:'#5ee6ff',transparent:true,opacity:.8,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;mesh.add(ring);
-    const points=[new THREE.Vector3(-4,-3,.55),new THREE.Vector3(-2,-1,.55),new THREE.Vector3(1,-1,.55),new THREE.Vector3(3,2,.55)]; const curve=new THREE.CatmullRomCurve3(points);const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)),new THREE.LineBasicMaterial({color:'#63e6ff'}));scene.add(line);
-    let t=0, raf; const loop=()=>{raf=requestAnimationFrame(loop);t=(t+.0015)%1;if(robot.current){const p=curve.getPoint(t);robot.current.position.copy(p);robot.current.rotation.y=-t*6;}controls.update();renderer.render(scene,camera)};loop();
-    const resize=()=>{camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};window.addEventListener('resize',resize);
-    return()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',resize);renderer.dispose();host.removeChild(renderer.domElement)};
+    const host=ref.current, scene=new THREE.Scene(); scene.background=new THREE.Color('#dce6ec');
+    const camera=new THREE.PerspectiveCamera(38,host.clientWidth/host.clientHeight,.1,200); camera.position.set(12,-15,10);
+    const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(host.clientWidth,host.clientHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.1; host.appendChild(renderer.domElement);
+    const controls=new OrbitControls(camera,renderer.domElement); controls.target.set(0,1,0); controls.enableDamping=true; controls.maxPolarAngle=Math.PI*.48;
+    scene.add(new THREE.HemisphereLight('#ffffff','#718294',2.4)); const key=new THREE.DirectionalLight('#fff4df',3.2); key.position.set(8,-10,16); key.castShadow=true; key.shadow.mapSize.set(2048,2048); scene.add(key);
+    const mat=(color,rough=.7,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,24),mat('#c7d1d7',.82)); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+    const laneMat=mat('#edf2f4',.9), lane=new THREE.Mesh(new THREE.PlaneGeometry(5.5,20),laneMat); lane.rotation.x=-Math.PI/2; lane.position.set(0,.012,0); scene.add(lane);
+    const wall=new THREE.Mesh(new THREE.BoxGeometry(30,7,.25),mat('#b7c3ca')); wall.position.set(0,3.5,10); scene.add(wall);
+    function shelf(x,z){const group=new THREE.Group(); const steel=mat('#263947',.5,.65), wood=mat('#8c5b35',.72); for(const y of [1.1,2.3,3.5]){const board=new THREE.Mesh(new THREE.BoxGeometry(4.4,.12,.8),steel);board.position.set(0,y,0);board.castShadow=true;group.add(board); for(let j=-1;j<=1;j++){const box=new THREE.Mesh(new THREE.BoxGeometry(.72,.5,.55),wood);box.position.set(j*1.25,y+.32,0);box.castShadow=true;group.add(box)}} for(const sx of [-2.05,2.05]){const post=new THREE.Mesh(new THREE.BoxGeometry(.12,4,.12),steel);post.position.set(sx,2,0);post.castShadow=true;group.add(post)} group.position.set(x,0,z);scene.add(group)}
+    shelf(-5,-3); shelf(5,-3); shelf(-5,4); shelf(5,4);
+    const charger=new THREE.Mesh(new THREE.BoxGeometry(1.7,.12,1.8),mat('#f5b83d',.4,.2)); charger.position.set(0,.08,7); charger.receiveShadow=true; scene.add(charger);
+    const body=new THREE.Mesh(new THREE.BoxGeometry(.95,.28,1.15),mat('#f18f2e',.35,.35)); body.position.set(0,.35,0); body.castShadow=true;
+    const top=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.16,24),mat('#263947',.3,.7)); top.position.set(0,.58,0); top.castShadow=true;
+    const robotGroup=new THREE.Group(); robotGroup.add(body,top); robotGroup.position.set(-3,-5,.2); scene.add(robotGroup); robot.current=robotGroup;
+    const points=[new THREE.Vector3(-3,.2,-5),new THREE.Vector3(-3,.2,-1),new THREE.Vector3(0,.2,-1),new THREE.Vector3(0,.2,3),new THREE.Vector3(3,.2,3)]; const curve=new THREE.CatmullRomCurve3(points); const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(80)),new THREE.LineBasicMaterial({color:'#f18f2e',transparent:true,opacity:.85}));scene.add(line);
+    const target=new THREE.Mesh(new THREE.RingGeometry(.55,.64,32),new THREE.MeshBasicMaterial({color:'#18a999',side:THREE.DoubleSide}));target.rotation.x=-Math.PI/2;target.position.set(3,.04,3);scene.add(target);
+    let t=0,raf; const loop=()=>{raf=requestAnimationFrame(loop);t=(t+.0012)%1;if(robot.current){const p=curve.getPoint(t);robot.current.position.copy(p);const q=curve.getPoint((t+.01)%1);robot.current.lookAt(q.x,.2,q.z)}controls.update();renderer.render(scene,camera)};loop();
+    const resize=()=>{camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};window.addEventListener('resize',resize); return()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',resize);renderer.dispose();host.removeChild(renderer.domElement)};
   },[]);
   return <div className="scene"><div ref={ref} className="viewport"/><div className="scene-label">WAREHOUSE · FLOOR A <span className={status==='LIVE'?'live':''}>● {status}</span></div></div>
 }
