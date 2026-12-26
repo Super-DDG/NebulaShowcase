@@ -10,8 +10,8 @@ STATE_FILE="${NEBULA_SHOWCASE_STATE:-$API_DIR/state.example.json}"
 command -v python3 >/dev/null || { echo "error: python3 is required" >&2; exit 1; }
 command -v npm >/dev/null || { echo "error: npm is required" >&2; exit 1; }
 
-if [[ ! -d "$FRONTEND_DIR/node_modules" ]]; then
-  echo "[1/3] Installing frontend dependencies"
+if [[ ! -x "$FRONTEND_DIR/node_modules/.bin/vite" ]]; then
+  echo "[1/3] Installing or repairing frontend dependencies"
   (cd "$FRONTEND_DIR" && npm install --no-audit --no-fund)
 else
   echo "[1/3] Frontend dependencies already installed"
