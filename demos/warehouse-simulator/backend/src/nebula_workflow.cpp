@@ -1,4 +1,5 @@
 #include "warehouse/model.hpp"
+#include "warehouse/nebula_workflow.hpp"
 #include <nebulabt/core/engine.hpp>
 #include <nebulabt/sdk/action.hpp>
 #include <iostream>
