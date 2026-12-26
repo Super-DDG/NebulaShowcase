@@ -1,0 +1,1 @@
+{"time_ms":1000,"robots":[{"id":"robot-01","x":5,"y":2,"battery":98}],"orders":[{"id":"ORD-10042","robot_id":"robot-01","step":2}],"events":[{"time_ms":0,"type":"order.created","subject":"ORD-10042"}]}
