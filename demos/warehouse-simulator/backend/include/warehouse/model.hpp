@@ -14,6 +14,7 @@ struct Position { double x{}; double y{}; };
 struct Robot { std::string id; Position position; double battery{100}; RobotState state{RobotState::Idle}; std::string order_id; };
 struct Order { std::string id; std::string sku; int quantity{1}; OrderState state{OrderState::Created}; std::string robot_id; int step{}; };
 struct Resource { std::string id; std::optional<std::string> owner; std::vector<std::string> waiters; };
+struct Event { uint64_t time_ms{}; std::string type; std::string subject; };
 
 class WarehouseWorld {
 public:
@@ -32,6 +33,8 @@ public:
   const std::unordered_map<std::string, Resource>& resources() const { return resources_; }
   uint64_t now() const { return now_ms_; }
   std::string snapshotJson() const;
+  const std::vector<Event>& events() const { return events_; }
+  std::vector<Event> eventsSince(uint64_t time_ms) const;
 
 private:
   uint64_t seed_;
@@ -39,6 +42,8 @@ private:
   std::unordered_map<std::string, Robot> robots_;
   std::unordered_map<std::string, Order> orders_;
   std::unordered_map<std::string, Resource> resources_;
+  std::vector<Event> events_;
+  void emit(std::string type, std::string subject);
 };
 
 } // namespace warehouse
