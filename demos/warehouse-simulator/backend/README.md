@@ -1,6 +1,6 @@
 # Warehouse simulator backend
 
-M01 provides a deterministic C++17 warehouse world model for the NebulaShowcase demo. It models robots, orders, shared resources, virtual time, cancellation, and JSON snapshots without requiring a network service.
+This is the deterministic M01 world model. It currently models robots, orders, shared resources, virtual time, cancellation and JSON snapshots without a network server.
 
 ## Build
 
@@ -11,4 +11,8 @@ ctest --test-dir build --output-on-failure
 ./build/warehouse_simulator
 ```
 
-The execution environment used for the first validation did not include CMake, so the same targets were also compiled directly with `g++ -std=c++17 -Wall -Wextra`. M02 will connect this model to NebulaBT behavior-tree workflows and expose runtime events to the 3D frontend.
+The next milestone will register these domain operations as NebulaBT actions and expose snapshots through HTTP and WebSocket.
+
+## M02 NebulaBT integration
+
+`workflows/order_fulfillment.xml` is the first executable orchestration contract. `src/nebula_workflow.cpp` maps domain operations to `NebulaAction` nodes. The host application creates an `Engine`, calls `registerWarehouseActions`, then submits the XML with `TaskSpec.params` containing `order_id`, `robot_id`, `shelf_x` and `shelf_y`.
