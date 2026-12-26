@@ -11,7 +11,7 @@ command -v python3 >/dev/null || { echo "error: python3 is required" >&2; exit 1
 command -v npm >/dev/null || { echo "error: npm is required" >&2; exit 1; }
 
 VITE_VERSION="$(node -p "try { require(process.argv[1]).version } catch (_) { \"\" }" "$FRONTEND_DIR/node_modules/vite/package.json" 2>/dev/null || true)"
-if [[ "$VITE_VERSION" != "6.1.0" ]]; then
+if [[ "$VITE_VERSION" != "6.1.0" || ! -x "$FRONTEND_DIR/node_modules/.bin/vite" ]]; then
   echo "[1/3] Installing or repairing frontend dependencies (Vite ${VITE_VERSION:-missing})"
   (cd "$FRONTEND_DIR" && npm ci --no-audit --no-fund)
 else
