@@ -1,42 +1,455 @@
-# NebulaShowcase roadmap
+# NebulaShowcase 开发计划
 
-## M00 Project contract
+NebulaShowcase 是 NebulaBT 的多领域可视化 Demo 平台。第一个完整项目是自主物流中心任务编排仿真系统，后续扩展游戏和其他场景。
 
-- [x] Create a repository that can contain multiple domain showcases.
-- [x] Keep the framework runtime outside the showcase repository.
-- [x] Define independent demo boundaries and a shared observation contract.
-- [ ] Record the pinned NebulaBT version used by the first demo.
+## 总体目标
 
-## M01 Warehouse core
+通过一个可运行、可注入故障、可实时观察、可离线回放的网页仿真系统，让开发者直观看到 NebulaBT 在复杂任务编排中的价值：
 
-- [ ] Build a C++ warehouse simulator with deterministic virtual time.
-- [ ] Model robots, orders, shelves, elevators, chargers and one shared camera.
-- [ ] Implement one order workflow with NebulaBT.
-- [ ] Add two robots competing for one resource.
-- [ ] Add normal, timeout and cancellation tests.
+- 多任务并发
+- 资源仲裁
+- 优先级和背压
+- 异步动作
+- 超时、取消和重试
+- 任务组依赖
+- 检查点恢复
+- 事件和诊断
+- 仿真时间和游戏循环
+- 业务动作与运行时解耦
 
-## M02 Web observation
+## 设计约束
 
-- [ ] Add an HTTP snapshot endpoint.
-- [ ] Add a WebSocket event stream.
-- [ ] Render a 2D warehouse map.
-- [ ] Show orders, robots, task states and resource owners.
+1. NebulaBT 是独立运行时依赖，不把 Demo 业务代码反向放入 NebulaBT。
+2. 后端仿真核心使用 C++，前端只通过明确的 HTTP、WebSocket 和 JSON 契约访问状态。
+3. 第一版使用 2D 地图，优先证明任务编排能力，3D 渲染延后。
+4. 仿真时间必须可控，测试场景必须可以确定性重放。
+5. 每个阶段都必须有可运行结果、测试和文档，不接受只完成页面或只完成类设计。
+6. 物流 Demo 稳定后再增加游戏 Demo，避免同时扩展多个领域导致架构失控。
 
-## M03 Failure and recovery
+## 仓库分层
 
-- [ ] Inject sensor, robot, network and resource failures.
-- [ ] Demonstrate retry, compensation and cancellation.
-- [ ] Demonstrate checkpoint recovery after a simulated process restart.
-- [ ] Add event recording and offline replay.
+```text
+demos/
+├── warehouse-simulator/    # 自主物流中心
+└── game-sandbox/           # 后续游戏任务编排
+shared/
+├── protocol/               # 通用快照、事件和命令契约
+├── web/                    # 可复用前端组件和连接层
+└── docs/                   # 跨 Demo 文档
+```
 
-## M04 Showcase quality
+## 阶段总览
 
-- [ ] Add a scripted scenario launcher.
-- [ ] Add a browser smoke test.
-- [ ] Publish screenshots and a short demo recording.
-- [ ] Document the NebulaBT compatibility range and local install steps.
+| 阶段 | 名称 | 目标 | 结果 |
+| --- | --- | --- | --- |
+| M00 | 项目基线 | 固定仓库边界、版本和开发规范 | 可复现的空项目骨架 |
+| M01 | 物流仿真核心 | 建立确定性 C++ 世界模型 | 可运行的无 UI 订单流程 |
+| M02 | NebulaBT 任务编排 | 用行为树和任务组驱动订单 | 多任务和资源竞争测试 |
+| M03 | 仿真服务 API | 提供命令、快照和事件 | 可被外部客户端访问的服务 |
+| M04 | Web Dashboard | 实时展示地图、任务和资源 | 可交互 2D 网页看板 |
+| M05 | 故障注入 | 注入设备、网络和资源故障 | 可重复的故障场景 |
+| M06 | 恢复与回放 | 验证检查点、补偿和离线回放 | 完整故障诊断闭环 |
+| M07 | 性能与测试 | 建立负载、延迟、内存和浏览器门禁 | 可发布的测试证据 |
+| M08 | Showcase 产品化 | 优化 README、演示脚本和发布流程 | 可公开展示的 v0.1 |
+| M09 | 游戏 Demo | 复用协议展示游戏任务编排 | 第二个独立领域 Demo |
+| M10 | 扩展场景 | 根据反馈增加机器人、云端或其他 Demo | 多领域 Demo 平台 |
 
-## M05 Additional domains
+# M00 项目基线
 
-- [ ] Add a game task orchestration demo only after the warehouse contract is stable.
-- [ ] Reuse the observation protocol without sharing domain-specific models.
+## 目标
+
+让任何开发者从干净仓库开始，能理解项目边界、安装依赖并知道下一步开发路径。
+
+## 交付物
+
+- 中英文 README
+- 架构说明
+- Demo 契约
+- 目录规范
+- NebulaBT 版本兼容范围
+- 基础 CI
+- 开发环境说明
+
+## 验收标准
+
+- 仓库可从零 clone
+- README 能说明项目是什么、为什么存在、如何运行
+- 所有空目录有明确用途
+- CI 能检查 Markdown 链接和基础文件
+- 不依赖未声明的本地路径
+
+# M01 物流仿真核心
+
+## 目标
+
+建立一个不依赖网页的确定性物流世界模型。
+
+## 世界模型
+
+第一版包括：
+
+- 10 台机器人
+- 50 个订单
+- 货架和仓位
+- 一个电梯
+- 两个充电站
+- 一个共享相机
+- 两个分拣区
+- 可配置的地图网格
+- 可暂停、加速和推进的虚拟时间
+
+## 后端模块
+
+```text
+demos/warehouse-simulator/backend/
+├── world/
+├── robot/
+├── warehouse/
+├── order/
+├── resources/
+├── scenarios/
+└── main.cpp
+```
+
+## 验收标准
+
+- 可以创建订单
+- 可以查询机器人和资源状态
+- 机器人可以在地图中移动
+- 仿真可以使用虚拟时间推进
+- 同一个场景重复运行得到相同结果
+- 领域模型可以脱离 Web 单独测试
+
+# M02 NebulaBT 任务编排
+
+## 目标
+
+用 NebulaBT 驱动订单、机器人和设备动作，而不是在仿真代码中写一套独立状态机。
+
+## 第一个订单流程
+
+```text
+接收订单
+  ↓
+检查库存
+  ↓
+分配机器人
+  ↓
+申请共享资源
+  ↓
+导航到货架
+  ↓
+拣货
+  ↓
+导航到分拣区
+  ↓
+更新库存
+  ↓
+完成订单
+```
+
+## 必须展示的 NebulaBT 能力
+
+- TaskSpec
+- BehaviorTree XML
+- TaskGroup
+- ResourcePolicy::Queue
+- Executor
+- 超时和取消
+- 事件唤醒
+- 任务状态快照
+
+## 验收标准
+
+- 至少两个订单可以同时运行
+- 两台机器人竞争同一资源时不会同时获得资源
+- 订单任务树状态可以被测试读取
+- 阻塞操作不会阻塞调度线程
+- 正常、超时、取消场景都有自动化测试
+
+# M03 仿真服务 API
+
+## 目标
+
+让网页和其他客户端通过稳定协议访问仿真服务。
+
+## 命令接口
+
+第一版命令：
+
+- `submit_order`
+- `cancel_order`
+- `inject_fault`
+- `pause_simulation`
+- `resume_simulation`
+- `step_simulation`
+- `set_time_scale`
+- `reset_scenario`
+
+## 状态接口
+
+第一版快照：
+
+- `warehouse_snapshot`
+- `order_snapshot`
+- `robot_snapshot`
+- `task_snapshot`
+- `resource_snapshot`
+- `metrics_snapshot`
+
+## 事件接口
+
+事件必须包含：
+
+- event_id
+- timestamp
+- event_type
+- entity_id
+- task_id
+- payload
+
+WebSocket 事件流必须支持断线后重新获取完整快照，再继续接收增量事件。
+
+## 验收标准
+
+- API 有 JSON Schema 或等价契约
+- 命令有成功和错误响应
+- 状态快照可以独立重建页面
+- 事件顺序可测试
+- API 不暴露 C++ 内部指针和对象布局
+
+# M04 Web Dashboard
+
+## 目标
+
+用网页直观展示 NebulaBT 的任务编排和物流世界状态。
+
+## 页面
+
+### 总览页
+
+- 仓库 2D 地图
+- 机器人位置和状态
+- 当前订单数
+- 运行任务数
+- 失败任务数
+- 资源占用
+- 系统吞吐
+
+### 订单页
+
+- 订单列表
+- 订单状态
+- 当前步骤
+- 任务树
+- 失败原因
+- 重试次数
+
+### 资源页
+
+- 资源所有者
+- 等待队列
+- 优先级
+- 资源状态
+- 交接请求
+
+### 事件页
+
+- 任务事件
+- 资源事件
+- 机器人事件
+- 故障事件
+- 过滤和时间范围
+
+### 场景控制页
+
+- 新建订单
+- 暂停和继续
+- 调整仿真速度
+- 注入故障
+- 重置场景
+
+## 验收标准
+
+- 页面可以从快照恢复完整状态
+- WebSocket 断线后能够重新同步
+- 选择订单能够定位到对应机器人和任务树
+- 资源等待关系可以被看懂
+- 页面不依赖浏览器开发者工具才能理解状态
+
+# M05 故障注入
+
+## 目标
+
+让 Demo 展示框架如何处理真实系统中的失败，而不是只展示正常动画。
+
+## 故障场景
+
+- 相机无响应
+- 机器人低电量
+- 机器人离线
+- 电梯故障
+- 网络延迟
+- 传送带停止
+- 资源被长期占用
+- 订单中途取消
+- 任务执行超时
+- 进程重启模拟
+
+## 验收标准
+
+每个故障场景必须记录：
+
+- 注入条件
+- 预期任务状态
+- 预期资源状态
+- 预期重试或补偿行为
+- 是否允许继续执行
+- 最终用户可见结果
+
+# M06 恢复与回放
+
+## 目标
+
+展示任务失败、进程重启和外部副作用不确定时的工程处理方式。
+
+## 功能
+
+- 检查点保存
+- 任务恢复
+- 外部副作用确认
+- 补偿动作
+- 事件记录
+- 离线回放
+- 时间线查看
+- 场景结果导出
+
+## 关键原则
+
+检查点只能恢复框架已知状态。库存扣减、设备指令和物流操作必须使用幂等键、确认消息或业务侧对账，不能把恢复机制误解为外部系统事务。
+
+## 验收标准
+
+- 在不同步骤模拟进程重启
+- 恢复后不重复完成已确认的步骤
+- 不确定的外部动作会进入人工确认或补偿流程
+- 回放能还原任务、资源和事件时间线
+
+# M07 性能与测试
+
+## 目标
+
+建立可重复的性能和质量证据。
+
+## 测试矩阵
+
+| 场景 | 指标 |
+| --- | --- |
+| 10 台机器人 | 任务完成延迟 |
+| 100 台机器人 | 调度吞吐和资源等待 |
+| 1000 个订单 | 内存和事件量 |
+| 资源高竞争 | P50、P95、P99 等待时间 |
+| 取消风暴 | 取消延迟和清理时间 |
+| 进程恢复 | 恢复时间和重复动作数 |
+| WebSocket 重连 | 快照同步时间 |
+| 浏览器渲染 | 页面更新时间和事件积压 |
+
+## 质量门禁
+
+- C++ 单元测试
+- API 集成测试
+- 浏览器冒烟测试
+- AddressSanitizer
+- UndefinedBehaviorSanitizer
+- ThreadSanitizer
+- 文档链接检查
+- 干净安装后的独立消费者测试
+
+## 结果要求
+
+性能报告必须记录机器、编译器、构建类型、NebulaBT 版本、重复次数和限制。单次本地测试不能被描述为通用性能保证。
+
+# M08 Showcase 产品化
+
+## 目标
+
+让陌生开发者可以理解、安装、运行和复现 Demo。
+
+## 交付物
+
+- 中英文 README
+- 5 分钟快速开始
+- 一键启动脚本或清晰命令
+- 正常流程录屏
+- 故障恢复录屏
+- 架构图
+- API 说明
+- 场景说明
+- 性能结果
+- 版本兼容说明
+- Release workflow
+
+## 验收标准
+
+- 新开发者可以在 15 分钟内看到第一个订单
+- 失败场景可以按文档复现
+- 录像和截图来自当前版本
+- Demo 依赖可以在干净环境安装
+- 发布版本可以固定 NebulaBT 兼容范围
+
+# M09 游戏 Demo
+
+## 目标
+
+在不污染物流领域模型的前提下，用同一套 Showcase 平台展示游戏任务编排。
+
+## 第一选题
+
+推荐做“救援指挥仿真”或“RTS 资源调度”，不要直接做大型 RPG。
+
+必须展示：
+
+- NPC 或单位目标
+- 共享地图资源
+- 帧预算
+- 优先级
+- 取消和重新规划
+- 多单位协作
+- 事件回放
+
+## 验收标准
+
+- 游戏 Demo 使用独立领域模型
+- 复用通用事件和快照协议
+- 不复制物流业务类
+- 可以单独构建和运行
+- README 说明与 NebulaBT 的关系
+
+# M10 反馈驱动扩展
+
+只有在物流 Demo 和游戏 Demo 都完成基本验收后，才根据用户反馈选择扩展方向：
+
+- ROS 2 真实机器人接入
+- 云端订单控制台
+- 3D 物流地图
+- OpenTelemetry
+- Prometheus 指标
+- 多节点仿真
+- 其他行业场景
+
+不根据想象同时实现所有方向。每个新方向必须重新填写痛点、价值、技术风险、维护成本和验收标准。
+
+## 每个阶段的统一完成定义
+
+一个阶段只有在以下条件全部满足时才算完成：
+
+- [ ] 代码已实现
+- [ ] 正常路径已测试
+- [ ] 失败路径已测试
+- [ ] 生命周期和资源释放已验证
+- [ ] 文档已更新
+- [ ] 示例可以从干净环境运行
+- [ ] 相关性能或资源数据已记录
+- [ ] 没有未解释的临时方案
+- [ ] Git diff 只包含本阶段范围
+- [ ] 明确记录剩余风险和下一阶段入口
